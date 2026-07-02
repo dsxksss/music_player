@@ -1,0 +1,6 @@
+{
+  "name": "Glassmorphic Music Player",
+  "description": "A high-fidelity glassmorphic music player inspired by visionOS and macOS style, featuring synced lyrics, dynamic layouts, and interactive visual effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -156,15 +156,46 @@ export default function GlassPlayer({
     }
   };
 
+  // Determine premium vivid liquidColors based on active song for 100% Liquid Glass effect
+  const getBlobColors = (songId: string) => {
+    switch (songId) {
+      case 'good-feelings':
+        return {
+          blob1: 'rgba(64, 96, 160, 0.45)',    // Rich slate periwinkle blue
+          blob2: 'rgba(192, 160, 128, 0.45)',   // Sunset peach/rose gold
+          blob3: 'rgba(32, 64, 128, 0.45)',     // Deep sunset navy
+          blob4: 'rgba(128, 128, 160, 0.35)',   // Dusty slate lavender
+        };
+      case 'kill-bill':
+        return {
+          blob1: 'rgba(160, 192, 192, 0.45)',   // Sage green / pastel teal
+          blob2: 'rgba(192, 192, 224, 0.45)',   // Soft cool lavender-grey
+          blob3: 'rgba(32, 64, 96, 0.4)',       // Deep steel navy-grey
+          blob4: 'rgba(0, 32, 64, 0.5)',        // Midnight navy
+        };
+      case 'drivers-license':
+      default:
+        return {
+          blob1: 'rgba(160, 160, 192, 0.45)',   // Soft periwinkle lavender
+          blob2: 'rgba(192, 160, 192, 0.42)',   // Dusty rose mauve
+          blob3: 'rgba(160, 128, 160, 0.35)',   // Amethyst purple
+          blob4: 'rgba(64, 32, 0, 0.45)',       // Earthy deep copper-brown shadow
+        };
+    }
+  };
+
+  const blobColors = getBlobColors(song.id);
+
   // Class strings based on active layout (width/height controlled strictly by motion inline styles to prevent conflicts)
-  let containerClasses = "relative overflow-hidden text-white select-none bg-slate-900/35 border border-white/10 backdrop-blur-3xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.6)]";
+  // Perfectly matches Apple glass specifications: bg-white/[0.06], inset top border, drop shadow layers
+  let containerClasses = "relative overflow-hidden text-white select-none bg-white/[0.07] border border-white/12 border-t-white/25 border-l-white/20 border-r-white/5 border-b-black/15 backdrop-blur-[40px] shadow-[0_35px_80px_rgba(0,0,0,0.65),_inset_0_1px_0_rgba(255,255,255,0.12)]";
 
   if (layout === 'vertical') {
     containerClasses += " rounded-[36px] flex flex-row items-stretch";
   } else if (layout === 'lyrics') {
     containerClasses += " rounded-[36px] flex flex-row items-stretch";
   } else if (layout === 'mini') {
-    containerClasses += " rounded-[28px] flex flex-col";
+    containerClasses += " rounded-[24px] flex flex-row items-center";
   }
 
   return (
@@ -172,16 +203,104 @@ export default function GlassPlayer({
       id="unified-player-card"
       animate={{ 
         width: layout === 'lyrics' ? 800 : layout === 'mini' ? 380 : 360,
-        height: layout === 'mini' ? 176 : 610
+        height: layout === 'mini' ? 76 : 610
       }}
       transition={{ type: 'spring', damping: 28, stiffness: 140 }}
       className={containerClasses}
     >
-      {/* Dynamic Background Glow representing the theme of the current song */}
+      {/* Self-contained 100% LiquidGlass Animation Keyframes */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        @keyframes fluid-liquid-1 {
+          0%, 100% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
+          33% { transform: translate(45px, -60px) scale(1.25) rotate(120deg); }
+          66% { transform: translate(-30px, 35px) scale(0.8) rotate(240deg); }
+        }
+        @keyframes fluid-liquid-2 {
+          0%, 100% { transform: translate(0px, 0px) scale(1.15) rotate(180deg); }
+          50% { transform: translate(-55px, 50px) scale(0.8) rotate(0deg); }
+        }
+        @keyframes fluid-liquid-3 {
+          0%, 100% { transform: translate(0px, 0px) scale(0.85) rotate(270deg); }
+          40% { transform: translate(60px, 40px) scale(1.2) rotate(90deg); }
+        }
+        @keyframes fluid-liquid-4 {
+          0%, 100% { transform: translate(0px, 0px) scale(1.2) rotate(0deg); }
+          60% { transform: translate(-45px, -45px) scale(0.9) rotate(180deg); }
+        }
+        @keyframes specular-shine {
+          0% { transform: rotate(15deg) translateY(-20%) translateX(-10%); }
+          50% { transform: rotate(15deg) translateY(-18%) translateX(-8%); }
+          100% { transform: rotate(15deg) translateY(-20%) translateX(-10%); }
+        }
+      `}} />
+
+      {/* SVG Liquid Goo Filter */}
+      <svg className="absolute w-0 h-0 pointer-events-none" style={{ position: 'absolute', width: 0, height: 0 }}>
+        <defs>
+          <filter id="liquid-glass-goo">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="25" result="blur" />
+            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 42 -15" result="goo" />
+            <feBlend in="SourceGraphic" in2="goo" />
+          </filter>
+        </defs>
+      </svg>
+
+      {/* Dynamic Background Fluid Layer (100% LiquidGlass) */}
       <div 
-        className="absolute -inset-20 -z-20 opacity-25 mix-blend-color-dodge blur-[100px] pointer-events-none transition-all duration-1000"
-        style={{ backgroundColor: song.themeColor }}
-      />
+        className="absolute inset-0 -z-20 overflow-hidden rounded-[inherit] pointer-events-none opacity-40 mix-blend-color-dodge"
+        style={{ filter: 'url(#liquid-glass-goo)' }}
+      >
+        <div 
+          className="absolute -top-1/4 -left-1/4 w-4/5 h-4/5 rounded-full filter blur-[15px] transition-all duration-1000" 
+          style={{ 
+            backgroundColor: blobColors.blob1,
+            animation: 'fluid-liquid-1 14s infinite ease-in-out' 
+          }} 
+        />
+        <div 
+          className="absolute -bottom-1/4 -right-1/4 w-4/5 h-4/5 rounded-full filter blur-[15px] transition-all duration-1000" 
+          style={{ 
+            backgroundColor: blobColors.blob2,
+            animation: 'fluid-liquid-2 18s infinite ease-in-out' 
+          }} 
+        />
+        <div 
+          className="absolute top-1/4 left-1/4 w-3/5 h-3/5 rounded-full filter blur-[15px] transition-all duration-1000" 
+          style={{ 
+            backgroundColor: blobColors.blob3,
+            animation: 'fluid-liquid-3 12s infinite ease-in-out' 
+          }} 
+        />
+        <div 
+          className="absolute bottom-1/4 right-1/4 w-3/5 h-3/5 rounded-full filter blur-[15px] transition-all duration-1000" 
+          style={{ 
+            backgroundColor: blobColors.blob4,
+            animation: 'fluid-liquid-4 16s infinite ease-in-out' 
+          }} 
+        />
+      </div>
+
+      {/* Specular Glossy Reflection overlay (curved physical look) */}
+      <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden -z-10 rounded-[inherit]">
+        <div 
+          className="absolute top-0 left-0 w-[200%] h-[200%] bg-gradient-to-b from-white/[0.08] via-white/[0.01] to-transparent pointer-events-none"
+          style={{ 
+            transform: 'rotate(15deg) translateY(-20%) translateX(-10%)',
+            animation: 'specular-shine 10s infinite ease-in-out'
+          }}
+        />
+        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+      </div>
+
+      {/* Physical Micro-Grain / Tactile Frost Texture */}
+      <div className="absolute inset-0 w-full h-full opacity-[0.05] pointer-events-none mix-blend-overlay -z-10 rounded-[inherit] overflow-hidden">
+        <svg width="100%" height="100%">
+          <filter id="glass-micro-noise">
+            <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#glass-micro-noise)" />
+        </svg>
+      </div>
 
       {/* ========================================================= */}
       {/* 1. MINI LAYOUT */}
@@ -191,13 +310,13 @@ export default function GlassPlayer({
           initial={{ opacity: 0 }} 
           animate={{ opacity: 1 }} 
           exit={{ opacity: 0 }}
-          className="flex flex-col justify-between w-full h-full p-5"
+          className="flex items-center justify-between w-full h-full px-4 relative"
         >
-          {/* Top Row: Mini Info */}
-          <div className="flex items-center gap-3.5 w-full">
+          {/* Left section: Cover Art + Text */}
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <motion.div 
               layoutId="album-art"
-              className="w-[52px] h-[52px] rounded-xl overflow-hidden shadow-md flex-shrink-0"
+              className="w-11 h-11 rounded-xl overflow-hidden shadow-md flex-shrink-0 border border-white/10"
               animate={{ scale: isPlaying ? 1.04 : 0.96 }}
               transition={{ duration: 0.5 }}
             >
@@ -209,129 +328,68 @@ export default function GlassPlayer({
               />
             </motion.div>
             
-            <div className="flex-1 min-w-0 pr-1">
+            <div className="flex flex-col min-w-0 text-left">
               <motion.h3 
                 layoutId="song-title"
-                className="text-[15px] font-bold tracking-tight text-white uppercase truncate font-sans text-left"
+                className="text-[14px] font-bold tracking-tight text-white uppercase truncate font-sans"
               >
                 {song.title}
               </motion.h3>
               <motion.p 
                 layoutId="song-artist"
-                className="text-[12px] font-medium text-white/55 truncate flex items-center gap-1.5 mt-0.5"
+                className="text-[11px] font-semibold text-white/50 truncate flex items-center gap-1.5 mt-0.5"
               >
                 <span>{song.artist}</span>
-                <span className="inline-block w-1 h-1 bg-white/40 rounded-full" />
-                <span className="text-[10px] font-bold text-white/40 tracking-wider uppercase font-sans">
+                <span className="inline-block w-1 h-1 bg-white/30 rounded-full" />
+                <span className="text-[9px] font-bold text-white/45 tracking-wider uppercase">
                   {song.badge}
                 </span>
               </motion.p>
             </div>
-
-            {isPlaying && (
-              <div className="flex items-end gap-0.5 h-3.5 pr-2">
-                <span className="w-[2px] bg-white rounded-full animate-[bounce_0.8s_infinite_100ms]" style={{ height: '40%' }} />
-                <span className="w-[2px] bg-white rounded-full animate-[bounce_0.8s_infinite_300ms]" style={{ height: '100%' }} />
-                <span className="w-[2px] bg-white rounded-full animate-[bounce_0.8s_infinite_200ms]" style={{ height: '60%' }} />
-              </div>
-            )}
           </div>
 
-          {/* Middle Row: Progress Slider */}
-          <div className="flex items-center gap-2 text-[10px] font-bold text-white/50 font-mono tracking-wider">
-            <span className="w-8 text-right">{formatTime(currentTime)}</span>
-            <div 
-              ref={progressBarRef}
-              onClick={handleProgressClick}
-              onMouseMove={handleProgressDrag}
-              onMouseEnter={() => setIsHoveringProgress(true)}
-              onMouseLeave={() => setIsHoveringProgress(false)}
-              className="relative flex-1 h-4 flex items-center cursor-pointer group"
+          {/* Right section: Play/Pause, Next, Expand */}
+          <div className="flex items-center gap-3 flex-shrink-0 pl-2">
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={onPlayPause}
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-white text-slate-950 shadow-md cursor-pointer hover:bg-white/90 transition-all"
             >
-              <div className="absolute left-0 right-0 h-[4px] bg-white/12 rounded-full" />
-              <div 
-                className="absolute left-0 h-[4px] bg-white/80 rounded-full"
-                style={{ width: `${progressPercent}%` }}
-              />
-              <motion.div 
-                className="absolute w-[8px] h-[8px] bg-white rounded-full shadow-sm"
-                style={{ left: `calc(${progressPercent}% - 4px)` }}
-                animate={{ scale: isHoveringProgress ? 1.4 : 0 }}
-                transition={{ duration: 0.15 }}
-              />
-            </div>
-            <span className="w-8 text-left">{formatTime(song.duration)}</span>
-          </div>
-
-          {/* Bottom Row: Compact Controls */}
-          <div className="flex items-center justify-between mt-1 px-1">
-            <div className="flex items-center gap-1.5">
-              <motion.button
-                whileHover={{ scale: 1.12 }}
-                whileTap={{ scale: 0.88 }}
-                onClick={onToggleFavorite}
-                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  isFavorited ? 'text-yellow-300 bg-white/10' : 'text-white/60 hover:text-white'
-                }`}
-                title="Favorite"
-              >
-                <Star size={15} fill={isFavorited ? "currentColor" : "none"} />
-              </motion.button>
-
-              <motion.button
-                whileHover={{ scale: 1.12 }}
-                whileTap={{ scale: 0.88 }}
-                onClick={() => onToggleLayout('vertical')}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-white/50 hover:text-white transition-colors cursor-pointer"
-                title="Expand to Full Player"
-              >
-                <Maximize2 size={15} />
-              </motion.button>
-            </div>
-
-            <div className="flex items-center gap-5">
-              <motion.button
-                whileHover={{ scale: 1.12 }}
-                whileTap={{ scale: 0.88 }}
-                onClick={onPrev}
-                className="text-white/70 hover:text-white p-1 cursor-pointer"
-              >
-                <SkipBack size={18} fill="currentColor" />
-              </motion.button>
-
-              <motion.button
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
-                onClick={onPlayPause}
-                className="w-9 h-9 rounded-full flex items-center justify-center bg-white text-slate-900 shadow-sm cursor-pointer"
-              >
-                {isPlaying ? (
-                  <Pause size={16} fill="currentColor" strokeWidth={1} />
-                ) : (
-                  <Play size={16} fill="currentColor" className="ml-0.5" strokeWidth={1} />
-                )}
-              </motion.button>
-
-              <motion.button
-                whileHover={{ scale: 1.12 }}
-                whileTap={{ scale: 0.88 }}
-                onClick={onNext}
-                className="text-white/70 hover:text-white p-1 cursor-pointer"
-              >
-                <SkipForward size={18} fill="currentColor" />
-              </motion.button>
-            </div>
+              {isPlaying ? (
+                <Pause size={15} fill="currentColor" strokeWidth={1.5} />
+              ) : (
+                <Play size={15} fill="currentColor" className="ml-0.5" strokeWidth={1.5} />
+              )}
+            </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.12 }}
-              whileTap={{ scale: 0.88 }}
-              onClick={onShowQueueToggle}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                isShowQueue ? 'text-white bg-white/12' : 'text-white/60 hover:text-white'
-              }`}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={onNext}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+              title="Next Song"
             >
-              <ListMusic size={16} />
+              <SkipForward size={16} fill="currentColor" />
             </motion.button>
+
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => onToggleLayout('vertical')}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+              title="Expand to Full Player"
+            >
+              <Maximize2 size={15} />
+            </motion.button>
+          </div>
+
+          {/* Subtle CarPlay/Apple-style 2.5px progress bar at the very bottom edge */}
+          <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-white/10 rounded-b-[24px] overflow-hidden">
+            <div 
+              className="h-full bg-white/75 transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
         </motion.div>
       )}
@@ -346,7 +404,11 @@ export default function GlassPlayer({
             {/* Main Cover Art */}
             <motion.div 
               layoutId="album-art"
-              className="relative w-full h-[320px] rounded-[24px] overflow-hidden group shadow-lg"
+              className={`relative w-full h-[320px] rounded-[24px] overflow-hidden group transition-all duration-700 ${
+                isPlaying 
+                  ? 'shadow-[0_30px_60px_rgba(0,0,0,0.65)] scale-[1.03]' 
+                  : 'shadow-[0_15px_35px_rgba(0,0,0,0.4)] scale-95'
+              }`}
             >
               <motion.img
                 key={song.id}
@@ -354,7 +416,7 @@ export default function GlassPlayer({
                 alt={song.title}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover rounded-[24px] select-none pointer-events-none"
-                animate={{ scale: isPlaying ? 1.02 : 0.98 }}
+                animate={{ scale: isPlaying ? 1.02 : 1 }}
                 transition={{ duration: 0.8 }}
               />
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/10 to-black/40 pointer-events-none" />
@@ -410,15 +472,15 @@ export default function GlassPlayer({
                   onMouseLeave={() => setIsHoveringProgress(false)}
                   className="relative h-6 flex items-center cursor-pointer group"
                 >
-                  <div className="absolute left-0 right-0 h-[5px] bg-white/15 rounded-full" />
+                  <div className="absolute left-0 right-0 h-[4px] bg-white/20 rounded-full transition-all duration-300 group-hover:h-[6px]" />
                   <div 
-                    className="absolute left-0 h-[5px] bg-white rounded-full"
+                    className="absolute left-0 h-[4px] bg-white rounded-full transition-all duration-300 group-hover:h-[6px]"
                     style={{ width: `${progressPercent}%` }}
                   />
                   <motion.div 
-                    className="absolute w-[10px] h-[10px] bg-white rounded-full shadow-md"
+                    className="absolute w-2.5 h-2.5 bg-white rounded-full shadow-lg"
                     style={{ left: `calc(${progressPercent}% - 5px)` }}
-                    animate={{ scale: isHoveringProgress ? 1.4 : 0 }}
+                    animate={{ scale: isHoveringProgress ? 1.5 : 0 }}
                     transition={{ duration: 0.15 }}
                   />
                 </div>
@@ -579,10 +641,10 @@ export default function GlassPlayer({
                         key={idx}
                         ref={el => lyricLineRefs.current[idx] = el}
                         onClick={() => onSeek(line.time)}
-                        className={`transition-all duration-700 ease-out cursor-pointer text-left py-1 origin-left select-none text-[21px] font-bold font-sans tracking-tight leading-relaxed
+                        className={`transition-all duration-700 ease-out cursor-pointer text-left py-1.5 origin-left select-none text-[21px] font-bold font-sans tracking-tight leading-relaxed
                           ${isActive 
-                            ? 'text-white scale-100 opacity-100 filter blur-0 translate-x-0' 
-                            : 'text-white/30 scale-[0.96] opacity-65 filter blur-[0.4px] hover:text-white/60 hover:opacity-90'
+                            ? 'text-white scale-[1.04] opacity-100 filter blur-0 translate-x-0 font-extrabold drop-shadow-[0_4px_16px_rgba(255,255,255,0.2)]' 
+                            : 'text-white/25 scale-[0.93] opacity-40 filter blur-[1px] hover:text-white/60 hover:opacity-80 hover:blur-0'
                           }`}
                       >
                         {line.text}

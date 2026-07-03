@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { SONGS } from './data';
 import { PlayerLayout } from './types';
-import InteractiveBackground from './components/InteractiveBackground';
+import WebGLBackground from './components/WebGLBackground';
 import GlassPlayer from './components/GlassPlayer';
 import { startAudioEngine, stopAudioEngine, updateAudioVolume } from './utils/audioEngine';
 
@@ -122,8 +122,8 @@ export default function App() {
 
   return (
     <div id="main-app-container" className="relative w-screen h-screen flex flex-col items-center justify-center overflow-hidden bg-slate-950 font-sans">
-      {/* Dynamic 1:1 Cross-fading Scenery Background */}
-      <InteractiveBackground imageUrl={activeSong.backgroundUrl} />
+      {/* Premium WebGL Liquid Glass Flow Background */}
+      <WebGLBackground songId={activeSong.id} />
 
       {/* Header Info Overlay (very clean, hidden on compact layouts if needed) */}
       <div className="absolute top-6 left-6 z-40 hidden sm:flex items-center gap-3 bg-black/25 backdrop-blur-md px-4 py-2 rounded-full border border-white/5 shadow-sm text-xs text-white/75 select-none">
